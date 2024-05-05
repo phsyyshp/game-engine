@@ -6,6 +6,7 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Graphics/CircleShape.hpp>
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Vertex.hpp>
 #include <memory>
 
 int main(int argc, char *argv[]) {
@@ -50,16 +51,17 @@ int main(int argc, char *argv[]) {
           sf::Vector2i mousePos = sf::Mouse::getPosition(window);
           std::unique_ptr<Circle> circle =
               std::make_unique<Circle>(mousePos.x, mousePos.y, 30);
-          float density = 1.0f;
+          float density = 0.1f;
           float mass = density * 3.14159f * 10 * 10;
           circle->setInverseMass(1 / mass);
+          // circle->addAngularVelocity(50.5F);
           world.registerBody(std::move(circle));
         }
         if (event.mouseButton.button == sf::Mouse::Right) {
           sf::Vector2i mousePos = sf::Mouse::getPosition(window);
           std::unique_ptr<Box> box =
               std::make_unique<Box>(mousePos.x, mousePos.y, 70, 25);
-          float density = 0.01f;
+          float density = 0.001f;
           float mass = density * 200 * 25;
           box->setInverseMass(1 / mass);
           world.registerBody(std::move(box));
@@ -77,7 +79,13 @@ int main(int argc, char *argv[]) {
         bodyc->update();
         bodyc->setOutlineThickness(1.f);
         bodyc->setOutlineColor(sf::Color::Red);
-
+        // draw a line from center of the circle to its edge;
+        sf::Vertex line[] = {
+            sf::Vertex(bodyc->RigidBody2D::getPosition()),
+            sf::Vertex(bodyc->RigidBody2D::getPosition() +
+                       bodyc->getRadius() * rotate(sf::Vector2f{1.F, 0.F},
+                                                   bodyc->getOrientation()))};
+        window.draw(line, 2, sf::Lines);
         if (isDebug) {
           if (bodyc->isAwake()) {
             bodyc->setOutlineColor(sf::Color::Green);
